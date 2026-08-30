@@ -432,6 +432,31 @@
   animation-delay: 0.3s;
 }
 
+/* ---------- AI hint (Playground) ---------- */
+.hint-panel {
+  margin-top: 12px;
+}
+.hint-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--grape-soft);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  animation: fade-up 0.3s ease both;
+}
+.hint-bubble-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.hint-bubble p {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 /* ---------- badges ---------- */
 .badge-grid {
   display: grid;

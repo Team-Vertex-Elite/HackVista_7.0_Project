@@ -27,11 +27,15 @@ export default function CodeEditor({
     initialOutput ?? [{ text: "// Ready when you are.", type: "ok" }]
   );
   const [running, setRunning] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
 
   const lineCount = useMemo(() => Math.max(code.split("\n").length, 1), [code]);
+  const hasError = output.some((line) => line.type === "err");
 
   async function run() {
     setRunning(true);
+    setHint(null);
     try {
       const result = await api.run(code);
       setOutput(result.output);
@@ -48,13 +52,34 @@ export default function CodeEditor({
   function clear() {
     setCode("");
     setOutput([{ text: "Console cleared.", type: "ok" }]);
+    setHint(null);
     onMascotLine?.("Clean slate! What should we try next?", true);
   }
 
   function reset() {
     setCode(defaultCode);
     setOutput([{ text: "// Ready when you are.", type: "ok" }]);
+    setHint(null);
     onMascotLine?.("Back to the start! 🔁", true);
+  }
+
+  async function askForHint() {
+    setHintLoading(true);
+    onMascotLine?.("Let me take a look... 🤔", true);
+    try {
+      const errorLine = output.find((line) => line.type === "err")?.text ?? null;
+      const outputText = output.map((line) => line.text);
+      const result = await api.hint(code, outputText, errorLine);
+      setHint(result.hint);
+      onMascotLine?.(result.hint, true);
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : "Pixel couldn't think of a hint right now!";
+      setHint(message);
+      onMascotLine?.("Hmm, my hint circuits are napping. Try again in a moment!", false);
+    } finally {
+      setHintLoading(false);
+    }
   }
 
   return (
@@ -127,6 +152,26 @@ export default function CodeEditor({
           ))
         )}
       </div>
+
+      {!running && hasError && (
+        <div className="hint-panel">
+          {hint ? (
+            <div className="hint-bubble">
+              <span className="hint-bubble-icon">🦊</span>
+              <p>{hint}</p>
+            </div>
+          ) : (
+            <button
+              className="btn btn-ghost btn-sm"
+              type="button"
+              onClick={askForHint}
+              disabled={hintLoading}
+            >
+              {hintLoading ? "Pixel is thinking…" : "🤖 Ask Pixel AI for a hint"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

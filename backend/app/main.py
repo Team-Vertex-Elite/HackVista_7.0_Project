@@ -1,3 +1,10 @@
+from dotenv import load_dotenv
+
+# Load variables from a local .env file (if present) before any other app
+# module reads os.environ — this is what makes PYKIDS_SECRET_KEY and
+# GEMINI_API_KEY pick up automatically without exporting them by hand.
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,7 +27,10 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    # NOTE: allow_credentials must stay False while allow_origins is "*" —
+    # browsers reject that combination outright. The app authenticates with
+    # a Bearer token (not cookies), so credentials aren't needed anyway.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -1,6 +1,7 @@
 import type {
   ContactPayload,
   ContactResponse,
+  HintResponse,
   Lesson,
   LoginPayload,
   Profile,
@@ -88,4 +89,10 @@ export const api = {
 
   run: (code: string) =>
     request<RunResult>("/api/run", { method: "POST", body: JSON.stringify({ code }) }),
+
+  hint: (code: string, output: string[], error: string | null) =>
+    request<HintResponse>("/api/hint", {
+      method: "POST",
+      body: JSON.stringify({ code, output, error }),
+    }),
 };

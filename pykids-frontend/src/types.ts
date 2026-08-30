@@ -63,6 +63,11 @@ export interface RunResult {
   mascotLine: string;
 }
 
+export interface HintResponse {
+  hint: string;
+  source: "ai" | "fallback";
+}
+
 export interface ContactPayload {
   name: string;
   email: string;

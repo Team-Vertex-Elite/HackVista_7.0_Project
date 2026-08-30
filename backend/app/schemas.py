@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr, ConfigDict, Field
 
@@ -90,3 +90,14 @@ class ConsoleLine(BaseModel):
 class RunCodeResponse(BaseModel):
     output: List[ConsoleLine]
     mascot_line: str = Field(serialization_alias="mascotLine")
+
+
+class HintRequest(BaseModel):
+    code: str = Field(max_length=5000)
+    output: List[str] = Field(default_factory=list)
+    error: Optional[str] = None
+
+
+class HintResponse(BaseModel):
+    hint: str
+    source: str
